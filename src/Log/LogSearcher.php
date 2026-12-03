@@ -17,8 +17,6 @@ final readonly class LogSearcher
     /**
      * @param iterable<string> $lines
      *
-     * @throws \InvalidArgumentException when the regex is invalid or too expensive
-     *
      * @return array{
      *     matches: list<array{start_line: int, end_line: int, match_count: int, text: string}>,
      *     returned_matches: int,
@@ -28,6 +26,8 @@ final readonly class LogSearcher
      *     truncated: bool,
      *     scanned_lines: int
      * }
+     *
+     * @throws \InvalidArgumentException when the regex is invalid or too expensive
      */
     public function search(
         iterable $lines,
@@ -114,8 +114,8 @@ final readonly class LogSearcher
     }
 
     /**
-     * @param iterable<string>         $lines
-     * @param \Closure(string): bool   $matcher
+     * @param iterable<string>       $lines
+     * @param \Closure(string): bool $matcher
      */
     private function scan(iterable $lines, \Closure $matcher, int $context, int $offset, int $limit, int $maxScanBytes, int $maxResponseBytes): array
     {
