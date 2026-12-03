@@ -26,7 +26,7 @@ final readonly class JobLogReader
             return;
         }
 
-        $stream = method_exists($job, 'getStreamExceptions') ? $job->getStreamExceptions() : null;
+        $stream = $job->getStreamExceptions();
         if (!is_resource($stream)) {
             return;
         }

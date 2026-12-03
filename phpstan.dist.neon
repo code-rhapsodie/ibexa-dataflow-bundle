@@ -21,6 +21,16 @@ parameters:
                 - src/Core/FieldComparator/*
                 - src/Filter/ApiProductAttributesComparator.php
                 - src/DependencyInjection/Compiler/ProductAttributesComparatorCompilerPass.php
+        # Classes from ibexa/mcp and mcp/sdk, which is only a suggested package (private Ibexa repository)
+        -
+            identifiers:
+                - class.notFound
+                - interface.notFound
+                - attribute.notFound
+                - catch.notFound
+                - throws.notFound
+                - method.notFound
+            path: src/Mcp/*
         # Output is streamed to the client from StreamedResponse callbacks
         -
             identifier: ekinoBannedCode.expression
