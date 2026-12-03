@@ -153,7 +153,7 @@ class DataflowOptionsFieldManager
             }
             foreach ($event->getForm()->all() as $name => $child) {
                 if ($child->getConfig()->getType()->getInnerType() instanceof DateTimePickerType && is_int($data[$name] ?? null)) {
-                    $data[$name] = (new \DateTimeImmutable())->setTimestamp($data[$name]);
+                    $data[$name] = new \DateTimeImmutable()->setTimestamp($data[$name]);
                 }
             }
             $event->setData($data);
