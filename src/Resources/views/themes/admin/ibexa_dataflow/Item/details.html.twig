@@ -1,59 +1,29 @@
 {% import '@ibexadesign/ibexa_dataflow/macros.twig' as macros %}
 
 {% block content %}
-    <div class="container ez-main-container history-details-aware">
-        {% if item is not null %}
-        <h2>{{ 'coderhapsodie.ibexa_dataflow.history.job.title'|trans }} n°{{ item.id }}</h2>
+    {% if item is not null %}
+        {% set status_label %}{{ macros.translateStatus(item.status) }}{% endset %}
+        {% set options_html %}<span style="overflow-wrap: break-word;">{{ options|nl2br }}</span>{% endset %}
 
-        <table class="table ez-table ez-table--list" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-            <thead>
-            <tr>
-                <th colspan="2">
-                    {{ 'coderhapsodie.ibexa_dataflow.history.details.title'|trans }}
-                </th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.name'|trans }}</td>
-                <td>{{ item.label }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.request'|trans }}</td>
-                <td>{{ date(item.requestedDate)|ibexa_short_datetime }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.status'|trans }}</td>
-                <td>{{ macros.translateStatus(item.status) }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.start'|trans }}</td>
-                <td>{{ item.startTime ? date(item.startTime)|ibexa_short_datetime : '—' }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.end'|trans }}</td>
-                <td>{{ item.endTime ? date(item.endTime)|ibexa_short_datetime : '—' }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.count'|trans }}</td>
-                <td>{{ item.count ? item.count|format_number(locale: app.request.locale) : '—' }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.errors'|trans }}</td>
-                <td>{{ item.exceptions|length|format_number(locale: app.request.locale) }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.type'|trans }}</td>
-                <td>{{ item.dataflowType }}</td>
-            </tr>
-            <tr>
-                <td>{{ 'coderhapsodie.ibexa_dataflow.history.details.options'|trans }}</td>
-                <td style="overflow-wrap: break-word;">{{ options|nl2br }}</td>
-            </tr>
-            </tbody>
-        </table>
-        {% else %}
-            <p class="ez-table-no-content">{{ 'coderhapsodie.ibexa_dataflow.notfound'|trans }}</p>
-        {% endif %}
-    </div>
+        {% include '@ibexadesign/ui/component/details/details.html.twig' with {
+            headline: 'coderhapsodie.ibexa_dataflow.history.job.title'|trans ~ ' n°' ~ item.id,
+            view_mode: 'vertical',
+            items: [
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.name'|trans, content: item.label},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.request'|trans, content: date(item.requestedDate)|ibexa_short_datetime},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.status'|trans, content_raw: status_label|trim},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.start'|trans, content: item.startTime ? date(item.startTime)|ibexa_short_datetime : '—'},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.end'|trans, content: item.endTime ? date(item.endTime)|ibexa_short_datetime : '—'},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.count'|trans, content: item.count ? item.count|format_number(locale: app.request.locale) : '—'},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.errors'|trans, content: item.exceptions|length|format_number(locale: app.request.locale)},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.type'|trans, content: item.dataflowType},
+                {label: 'coderhapsodie.ibexa_dataflow.history.details.options'|trans, content_raw: options_html|trim},
+            ],
+        } only %}
+    {% else %}
+        {% include '@ibexadesign/ui/component/alert/alert.html.twig' with {
+            type: 'info',
+            title: 'coderhapsodie.ibexa_dataflow.notfound'|trans,
+        } only %}
+    {% endif %}
 {% endblock %}
