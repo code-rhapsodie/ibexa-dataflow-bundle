@@ -87,6 +87,67 @@ code_rhapsodie_ibexa_dataflow:
   admin_login_or_id: webmaster
 ```
 
+## MCP tools
+
+With Ibexa DXP 5.0.8+ and the `ibexa/mcp` package installed, the bundle provides MCP tools that let an AI agent
+follow and run your dataflows. They are not registered when `ibexa/mcp` is not installed.
+
+| Tool                            | Permission               | Description                                                                          |
+|---------------------------------|--------------------------|--------------------------------------------------------------------------------------|
+| `ibexa_dataflow_list_dataflows` | `ibexa_dataflow/view`    | List the scheduled dataflows and the dataflow types, with their options                      |
+| `ibexa_dataflow_list_executions`| `ibexa_dataflow/view`    | List the executions (filters: scheduled dataflow, status (pending, running, completed, queued, crashed), type; paginated)           |
+| `ibexa_dataflow_get_execution`  | `ibexa_dataflow/view`    | Detail of an execution, with its log (head, or search results with context)          |
+| `ibexa_dataflow_run_dataflow`   | `ibexa_dataflow/edit`    | Queue a one-shot execution (scheduled or not), only after the user confirmed it      |
+
+Install `ibexa/mcp` if it is not already installed (see the Ibexa documentation on MCP servers), then add the
+`DataflowCapabilities` class to the `tools` list of your MCP server, and make sure the server is enabled for your
+SiteAccess scope:
+
+```yaml
+# config/packages/ibexa_mcp.yaml
+ibexa:
+    repositories:
+        default:
+            mcp:
+                ibexa_content:
+                    enabled: true
+                    path: /mcp
+                    description: My Ibexa MCP server
+                    discovery_cache: ibexa.cache_pool
+                    tools:
+                        # ... your other tools (Ibexa\Mcp\Tool\Content\ContentTools, etc.)
+                        - CodeRhapsodie\IbexaDataflowBundle\Mcp\DataflowCapabilities
+    system:
+        default:
+            mcp:
+                servers:
+                    - ibexa_content
+```
+
+Then clear the cache, including the MCP discovery cache pool (`discovery_cache`), so that the new tools are discovered:
+
+```bash
+php bin/console cache:clear
+php bin/console cache:pool:clear ibexa.cache_pool
+```
+
+Notes:
+
+- Logs are never returned whole. `ibexa_dataflow_get_execution` returns the head of the log, or, with `search`
+  (plain text, or a regular expression with `regex`), only the matching blocks with `contextLines` lines around them.
+  Use `offset` to get the next matches.
+- `ibexa_dataflow_run_dataflow` runs either a scheduled dataflow (`scheduledDataflowId`, using its stored type and
+  options) or any dataflow type, scheduled or not (`type`, `options`, `label`). `options` is a JSON object string,
+  for example `{"file": "/tmp/import.csv", "mode": "full"}`: it is decoded and validated against the options defined
+  by the dataflow type (unknown or missing required options are rejected) before being passed to the dataflow.
+  `ibexa_dataflow_list_dataflows` lists the defined and required options of each type.
+  Invalid input is reported to the agent as a tool error.
+- `ibexa_dataflow_run_dataflow` does nothing on the first call: it returns a summary and a `confirmation_token`.
+  The agent must show the summary to the user and call the tool again with the token once the user approved.
+  The token is bound to the dataflow, its options and the current user.
+- The tools run as the authenticated MCP user. Options and logs of a dataflow may contain sensitive data: give the
+  `ibexa_dataflow` policy only to users allowed to see them.
+
 ## Define your Dataflow
 
 Before using the admin UI to manage your dataflows, you need to define them. Please refer

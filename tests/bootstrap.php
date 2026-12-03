@@ -10,3 +10,4 @@ if (!defined('PHPUNIT_COMPOSER_INSTALL')) {
 }
 
 require_once __DIR__ . '/Stub/ProductCatalogContracts.php';
+require_once __DIR__ . '/Stub/McpContracts.php';
