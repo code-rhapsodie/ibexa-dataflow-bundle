@@ -24,7 +24,7 @@ class LogSearcherTest extends TestCase
 
     public function testSearchReturnsMatchWithContext(): void
     {
-        $result = (new LogSearcher())->search(self::lines(20, [10 => 'boom']), 'error', contextLines: 2);
+        $result = new LogSearcher()->search(self::lines(20, [10 => 'boom']), 'error', contextLines: 2);
 
         $this->assertCount(1, $result['matches']);
         $this->assertSame(8, $result['matches'][0]['start_line']);
@@ -37,7 +37,7 @@ class LogSearcherTest extends TestCase
 
     public function testOverlappingWindowsAreMerged(): void
     {
-        $result = (new LogSearcher())->search(self::lines(20, [5 => 'a', 7 => 'b']), 'error', contextLines: 2);
+        $result = new LogSearcher()->search(self::lines(20, [5 => 'a', 7 => 'b']), 'error', contextLines: 2);
 
         $this->assertCount(1, $result['matches']);
         $this->assertSame(3, $result['matches'][0]['start_line']);
@@ -47,7 +47,7 @@ class LogSearcherTest extends TestCase
 
     public function testContextIsCutAtLogBoundaries(): void
     {
-        $result = (new LogSearcher())->search(self::lines(5, [1 => 'a', 5 => 'b']), 'error', contextLines: 3);
+        $result = new LogSearcher()->search(self::lines(5, [1 => 'a', 5 => 'b']), 'error', contextLines: 3);
 
         $this->assertSame(1, $result['matches'][0]['start_line']);
         $this->assertSame(5, $result['matches'][count($result['matches']) - 1]['end_line']);
@@ -71,7 +71,7 @@ class LogSearcherTest extends TestCase
 
     public function testRegexSearch(): void
     {
-        $result = (new LogSearcher())->search(self::lines(10, [4 => 'code 42', 6 => 'code 7']), 'code \d{2}', regex: true, contextLines: 0);
+        $result = new LogSearcher()->search(self::lines(10, [4 => 'code 42', 6 => 'code 7']), 'code \d{2}', regex: true, contextLines: 0);
 
         $this->assertSame(1, $result['returned_matches']);
         $this->assertSame('ERROR 4 code 42', $result['matches'][0]['text']);
@@ -81,33 +81,33 @@ class LogSearcherTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new LogSearcher())->search(['a'], '(unclosed', regex: true);
+        new LogSearcher()->search(['a'], '(unclosed', regex: true);
     }
 
     public function testTooLongRegexIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new LogSearcher())->search(['a'], str_repeat('a', LogSearcher::MAX_PATTERN_LENGTH + 1), regex: true);
+        new LogSearcher()->search(['a'], str_repeat('a', LogSearcher::MAX_PATTERN_LENGTH + 1), regex: true);
     }
 
     public function testCatastrophicRegexIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new LogSearcher())->search([str_repeat('a', 5000).'!'], '(a+)+$', regex: true);
+        new LogSearcher()->search([str_repeat('a', 5000).'!'], '(a+)+$', regex: true);
     }
 
     public function testEmptySearchIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new LogSearcher())->search(['a'], '');
+        new LogSearcher()->search(['a'], '');
     }
 
     public function testScanIsBounded(): void
     {
-        $result = (new LogSearcher())->search(self::lines(1000, [900 => 'late']), 'error', maxScanBytes: 100);
+        $result = new LogSearcher()->search(self::lines(1000, [900 => 'late']), 'error', maxScanBytes: 100);
 
         $this->assertTrue($result['truncated']);
         $this->assertFalse($result['total_is_exact']);
@@ -118,7 +118,7 @@ class LogSearcherTest extends TestCase
     {
         $lines = array_fill(0, 100, 'ERROR '.str_repeat('x', 100));
 
-        $result = (new LogSearcher())->search($lines, 'error', contextLines: 0, limit: 50, maxResponseBytes: 500);
+        $result = new LogSearcher()->search($lines, 'error', contextLines: 0, limit: 50, maxResponseBytes: 500);
 
         $this->assertTrue($result['truncated']);
         $this->assertLessThan(10, $result['returned_matches']);
@@ -126,7 +126,7 @@ class LogSearcherTest extends TestCase
 
     public function testHeadIsTruncated(): void
     {
-        $head = (new LogSearcher())->head(self::lines(100), 50);
+        $head = new LogSearcher()->head(self::lines(100), 50);
 
         $this->assertTrue($head['truncated']);
         $this->assertLessThanOrEqual(50, strlen($head['text']));
@@ -135,7 +135,7 @@ class LogSearcherTest extends TestCase
 
     public function testHeadOfSmallLogIsComplete(): void
     {
-        $head = (new LogSearcher())->head(['a', 'b']);
+        $head = new LogSearcher()->head(['a', 'b']);
 
         $this->assertFalse($head['truncated']);
         $this->assertSame("a\nb\n", $head['text']);

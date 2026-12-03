@@ -50,7 +50,7 @@ class DataflowCapabilitiesTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        foreach ((new DataflowSchemaProvider())->createSchema()->toSql($this->connection->getDatabasePlatform()) as $sql) {
+        foreach (new DataflowSchemaProvider()->createSchema()->toSql($this->connection->getDatabasePlatform()) as $sql) {
             $this->connection->executeStatement($sql);
         }
 
@@ -88,7 +88,7 @@ class DataflowCapabilitiesTest extends TestCase
 
     private function createJob(string $label, int $status = Job::STATUS_COMPLETED, ?int $scheduledId = null, ?array $exceptions = null, ?string $type = null): Job
     {
-        $job = (new Job())
+        $job = new Job()
             ->setLabel($label)
             ->setStatus($status)
             ->setDataflowType($type ?? ImportDataflowType::class)
@@ -106,7 +106,7 @@ class DataflowCapabilitiesTest extends TestCase
 
     private function createScheduled(string $label, bool $enabled = true): ScheduledDataflow
     {
-        $scheduled = (new ScheduledDataflow())
+        $scheduled = new ScheduledDataflow()
             ->setLabel($label)
             ->setDataflowType(ImportDataflowType::class)
             ->setOptions(['file' => 'daily.csv'])
