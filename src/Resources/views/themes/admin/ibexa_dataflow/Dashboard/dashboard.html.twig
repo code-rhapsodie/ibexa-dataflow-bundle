@@ -1,17 +1,21 @@
 {%- block content -%}
-    <div class="d-flex gap-3">
-        {% for count in counts %}
-            <div class="card">
-                <div class="card-body ps-3 pe-3">
-                    <span class="card-title text-secondary fs-5">{{ ('coderhapsodie.ibexa_dataflow.dashboard.'~count.status~'.label')|trans }}</span>
-                    <div class="card-text">
-                        <span class="fs-1">{{ count.count }}</span>&nbsp;&nbsp;&nbsp;{{ ('coderhapsodie.ibexa_dataflow.dashboard.'~count.status~'.sub-label')|trans }}
-                    </div>
-                </div>
-            </div>
+    {% set tile_icons = {0: 'history', 1: 'clock-play', 3: 'list-tasks'} %}
+    {% set tile_order = {0: 0, 3: 1, 1: 2} %}
+    {% set tile_colors = {0: 'secondary', 1: 'info', 3: 'complementary'} %}
+    <div class="d-flex gap-3 mb-4">
+        {% for count in counts|sort((a, b) => (tile_order[a.status] ?? 99) <=> (tile_order[b.status] ?? 99)) %}
+            {% include '@ibexadesign/ui/component/summary_tile/summary_tile.html.twig' with {
+                label: ('coderhapsodie.ibexa_dataflow.dashboard.'~count.status~'.label')|trans,
+                value: count.count,
+                icon: tile_icons[count.status] ?? 'about-info',
+                icon_color: tile_colors[count.status] ?? 'primary',
+            } %}
         {% endfor %}
     </div>
     {% include '@ibexadesign/ibexa_dataflow/parts/tab/dashboard_list.html.twig' with {
         identifier: 'ibexa_dataflow_schedule_dashboard_results',
     } %}
+    <style>
+        .ibexa-summary-tile__icon-wrapper { height: 3rem; width: 3rem; }
+    </style>
 {%- endblock -%}

@@ -13,19 +13,17 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class UpdateScheduledType extends AbstractType
 {
+    public function __construct(private readonly DataflowOptionsFieldManager $optionsFieldManager)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('label', TextType::class, [
                 'label' => 'coderhapsodie.dataflow.label',
             ])
-            ->add('options', YamlType::class, [
-                'required' => false,
-                'attr' => [
-                    'title' => 'coderhapsodie.dataflow.options.title',
-                ],
-                'label' => 'coderhapsodie.dataflow.options',
-            ])
+            ->add('options', YamlType::class, $this->optionsFieldManager->fieldOptions())
             ->add('frequency', FrequencyType::class, [
                 'attr' => [
                     'title' => 'coderhapsodie.dataflow.frequency.title',
@@ -36,6 +34,8 @@ class UpdateScheduledType extends AbstractType
                 'label' => 'coderhapsodie.dataflow.update.next',
             ])
         ;
+
+        $this->optionsFieldManager->register($builder, false);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

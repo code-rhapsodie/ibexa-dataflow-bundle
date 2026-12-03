@@ -72,6 +72,7 @@ coderhapsodie.dataflow.label: 'Nom de la programmation du dataflow'
 coderhapsodie.dataflow.oneshot.label: 'Nom de l''exécution ponctuelle du dataflow'
 coderhapsodie.dataflow.dataflowType: 'Dataflow à exécuter'
 coderhapsodie.dataflow.options: 'Options passées au dataflow (YAML)'
+coderhapsodie.dataflow.collection.add: 'Ajouter'
 coderhapsodie.dataflow.options.title: 'Entrez les options comme un tableau clé/valeur YAML'
 coderhapsodie.dataflow.options.placeholder: "option1: valeur1\noption2: valeur2\n"
 coderhapsodie.dataflow.requestedDate: 'Date de lancement'
@@ -106,3 +107,6 @@ coderhapsodie.ibexa_dataflow.dashboard.4.sub-label: Planté
 coderhapsodie.ibexa_dataflow.history.back_to_list: 'Retour à l''historique des exécutions'
 coderhapsodie.ibexa_dataflow.history.tab.info: 'Informations'
 coderhapsodie.ibexa_dataflow.logs.empty: 'Aucun log pour cette exécution.'
+coderhapsodie.ibexa_dataflow.form.section.general: Général
+coderhapsodie.ibexa_dataflow.form.section.options: Options
+coderhapsodie.ibexa_dataflow.form.section.planning: Planification

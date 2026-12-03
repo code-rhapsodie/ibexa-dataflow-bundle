@@ -1,5 +1,6 @@
 {%- block content -%}
     {{ include('@ibexadesign/ibexa_dataflow/parts/picker_date.html.twig') }}
+    {{ include('@ibexadesign/ibexa_dataflow/parts/options_fields.html.twig') }}
 
     {% form_theme update_form '@ibexadesign/ibexa_dataflow/form_theme.html.twig' %}
 
@@ -15,13 +16,12 @@
 
     {% embed '@ibexadesign/ui/component/modal/modal.html.twig' with {
         id: 'modal-edit-scheduled',
+        size: 'extra-large',
         title: 'coderhapsodie.ibexa_dataflow.workflow.repeating.edit.title'|trans,
     } %}
         {% block body_content %}
             {{ form_start(update_form) }}
-            <div class="form-fields">
-                {{ form_widget(update_form) }}
-            </div>
+            {% include '@ibexadesign/ibexa_dataflow/parts/form_fields.html.twig' with {form: update_form} %}
             <button id="modal-edit-submit" type="submit" hidden />
             {{ form_end(update_form) }}
         {% endblock %}
@@ -77,10 +77,7 @@
                             }
                             const node = document.createElement('div');
                             node.innerHTML = result.form;
-                            const fields = document.querySelector('#'+modalId+' .form-fields');
-                            const currentPicker = fields.querySelector('.ibexa-picker');
-                            fields.innerHTML = node.querySelector('.form-fields').innerHTML;
-                            fields.querySelector('.ibexa-picker').replaceWith(currentPicker);
+                            window.coderhapsodieDataflowOptions.rerender(document.getElementById(modalId), node);
                         })
                         .finally(() => { submitBtn.disabled = false; })
                     ;
@@ -95,9 +92,12 @@
                 modal.addEventListener('hidden.bs.modal', () => {
                     modal.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
                     modal.querySelectorAll('.ibexa-form-error').forEach((el) => { el.innerHTML = ''; });
-                    modal.querySelectorAll('input[type=text], textarea').forEach((el) => { el.value = ''; });
+                    modal.querySelectorAll('input[type=text]:not(.ibexa-date-time-picker__input):not(.ibexa-picker__form-input), textarea').forEach((el) => { el.value = ''; });
+                    // Date pickers keep their own state (flatpickr): clear them through it so the text and hidden inputs stay in sync
+                    modal.querySelectorAll('[data-dataflow-options] .ibexa-date-time-picker__input').forEach((el) => { if (el._flatpickr) { el._flatpickr.clear(); } });
                 });
             };
+            window.coderhapsodieDataflowOptions.bind(document.getElementById('modal-new-scheduled'), 'scheduled');
             setupFormModal('modal-new-scheduled');
             setupFormModal('modal-edit-scheduled');
 
@@ -115,7 +115,7 @@
                             node.innerHTML = result.form;
                             editModal.querySelector('form').action = link.href;
                             editModal.querySelector('#update_scheduled_label').value = node.querySelector('#update_scheduled_label').value;
-                            editModal.querySelector('#update_scheduled_options').value = node.querySelector('#update_scheduled_options').value;
+                            window.coderhapsodieDataflowOptions.replace(editModal, node);
                             editModal.querySelector('#update_scheduled_frequency').value = node.querySelector('#update_scheduled_frequency').value;
                             editModal.querySelector('#update_scheduled_next').closest('.ibexa-picker').querySelector('.ibexa-date-time-picker').ibexaInstance.flatpickrInstance.setDate(
                                 window.coderhapsodieDataflowPickerDate(new Date(node.querySelector('#update_scheduled_next').value * 1000)),

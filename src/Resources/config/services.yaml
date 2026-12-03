@@ -101,6 +101,10 @@ services:
             $registry: '@CodeRhapsodie\DataflowBundle\Registry\DataflowTypeRegistryInterface'
         tags: ['form.type']
 
+    CodeRhapsodie\IbexaDataflowBundle\Form\DataflowOptionsFieldManager:
+        arguments:
+            $registry: '@CodeRhapsodie\DataflowBundle\Registry\DataflowTypeRegistryInterface'
+
     CodeRhapsodie\IbexaDataflowBundle\Form\CreateScheduledType:
         tags: ['form.type']
 

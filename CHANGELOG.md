@@ -1,3 +1,10 @@
+# Version 7.1.0
+* Add one form field per dataflow option: a `DataflowType` implementing `OptionsFormTypeProviderInterface` provides a form type whose fields replace the YAML textarea in the job and scheduled dataflow popins. Options are validated with the dataflow's `OptionsResolver` (`DataflowOptionsFieldManager`)
+* Add the `/options-fields/{mode}` route: the options fields are reloaded when the dataflow type changes in the popin
+* Use Ibexa components (details, tabs, lists) for the dashboard, the tab lists and the job details page
+* Restructure the job and scheduled dataflow popins (extra-large size): "General" and "Planning" sections on the left, the dataflow options in a panel on the right (one column below 992px)
+* Hide the options panel when the dataflow type declares no option (checked through its `OptionsResolver`): the form then uses the whole width. Add `DataflowOptionsFieldManager::hasOptions()`
+
 # Version 7.0.0
 * [BC] Dates are now read and written in UTC, whatever the PHP default timezone is (requires a `code-rhapsodie/dataflow-bundle` version storing dates in UTC). Dates are displayed in the user timezone. See UPGRADE.md to convert the existing dates
 * Fix the dates filled by the forms, which depended on both the PHP timezone and the user timezone
