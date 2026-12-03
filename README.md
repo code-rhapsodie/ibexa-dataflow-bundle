@@ -409,7 +409,8 @@ class MyDataflowOptionsType extends AbstractType
 ```
 
 Each child field maps to one key of the options array. Empty (`null` or `''`) values are dropped, so the defaults of
-your `configureOptions()` apply. Dataflow types that do not implement the interface keep the YAML textarea.
+your `configureOptions()` apply. Dataflow types that do not implement the interface keep the YAML textarea, unless
+they declare no option in `configureOptions()`: the options panel is then hidden and an empty value is submitted.
 
 Supported field types: text-like types (`Text`, `Textarea`, `Email`, `Url`, `Integer`, `Number`...), `Checkbox`
 (rendered as a toggle), `Choice` (dropdown, multiple dropdown, radio buttons or checkboxes when `expanded`),
@@ -436,9 +437,10 @@ In the new popin, fill in the fields:
 1. Select the Dataflow type. The list is automatically generated from the list of Symfony services with the
    tags `coderhapsodie.dataflow.type`. If your dataflow type is not
    present, [check the configuration](https://github.com/code-rhapsodie/dataflow-bundle#check-if-your-dataflowtype-is-ready)
-1. Fill in the Dataflow options. If the Dataflow type provides a form (see below), one field per option is displayed.
-   Otherwise, type the options in YAML: one option per line and option name and value separated
-   with `: `. For more complex options, the whole YAML format is supported.
+1. Fill in the Dataflow options, in the panel on the right. If the Dataflow type provides a form (see above), one field
+   per option is displayed. Otherwise, type the options in YAML: one option per line and option name and value separated
+   with `: `. For more complex options, the whole YAML format is supported. If the Dataflow type declares no option at
+   all, the panel is hidden.
 1. Type here the frequency. The value must be compatible with the the
    PHP [strtotime](https://www.php.net/manual/en/function.strtotime.php) function.
 1. Choose the date and time of the first job.
