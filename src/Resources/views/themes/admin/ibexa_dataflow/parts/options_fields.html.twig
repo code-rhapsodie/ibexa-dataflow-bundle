@@ -1,0 +1,168 @@
+<script>
+    // The "options" row of the job forms depends on the selected dataflow type: it is reloaded from the server when the type changes.
+    window.coderhapsodieDataflowOptions = window.coderhapsodieDataflowOptions || (() => {
+        const rowSelector = '[data-dataflow-options]';
+        // The route is generated for one mode, the trailing mode segment is swapped for the requested one
+        const urlTemplate = '{{ path('coderhapsodie.ibexa_dataflow.options_fields', {mode: 'scheduled'}) }}';
+        let suspended = false;
+
+        // Ibexa initialises dropdowns and toggles once, at page load: widgets inserted afterwards must be initialised by hand
+        const initWidgets = (row) => {
+            const ibexa = window.ibexa;
+
+            row.querySelectorAll('.ibexa-dropdown:not(.ibexa-dropdown--custom-init)').forEach((node) => {
+                if (!node.ibexaInstance) {
+                    node.ibexaInstance = new ibexa.core.Dropdown({ container: node });
+                    node.ibexaInstance.init();
+                }
+            });
+            row.querySelectorAll('.ibexa-toggle').forEach((node) => {
+                if (!node.ibexaInstance) {
+                    node.ibexaInstance = new ibexa.core.ToggleButton({ toggleNode: node });
+                    node.ibexaInstance.init();
+                }
+            });
+            row.querySelectorAll('.ibexa-picker').forEach(initPicker);
+
+            // Clear ("x") buttons of text / number inputs, as in Ibexa's admin.input.text.js (only run at page load)
+            row.querySelectorAll('.ibexa-input--text + .ibexa-input-text-wrapper__actions .ibexa-input-text-wrapper__action-btn--clear, .ibexa-input--date + .ibexa-input-text-wrapper__actions .ibexa-input-text-wrapper__action-btn--clear').forEach((btn) => {
+                if (btn.dataset.dataflowClearInit) {
+                    return;
+                }
+                btn.dataset.dataflowClearInit = '1';
+                btn.addEventListener('click', () => {
+                    const input = btn.closest('.ibexa-input-text-wrapper').querySelector('.ibexa-input--text, .ibexa-input--date');
+
+                    input.value = '';
+                    input.dispatchEvent(new Event('input'));
+                    if (!input.readOnly) {
+                        input.select();
+                    }
+                });
+            });
+            document.body.dispatchEvent(new Event('ibexa-inputs:recalculate-styling'));
+        };
+
+        // Same setup as Ibexa's admin.picker.js, for date pickers inserted after page load
+        const initPicker = (field) => {
+            const pickerInput = field.querySelector('.ibexa-date-time-picker__input');
+            const formInput = field.querySelector('.ibexa-picker__form-input');
+            const wrapper = field.querySelector('.ibexa-date-time-picker');
+
+            if (!pickerInput || !formInput || (wrapper && wrapper.ibexaInstance)) {
+                return;
+            }
+
+            const ibexa = window.ibexa;
+            const { formatShortDateTime, convertDateToTimezone, getBrowserTimezone } = ibexa.helpers.timezone;
+            let defaultDate;
+
+            if (formInput.value) {
+                const date = new Date(formInput.value * 1000);
+                const inUserTimezone = convertDateToTimezone(date, ibexa.adminUiConfig.timezone);
+
+                defaultDate = convertDateToTimezone(inUserTimezone, getBrowserTimezone(), true).format();
+            }
+
+            new ibexa.core.DateTimePicker({
+                container: field,
+                onChange: (timestamp) => {
+                    if (timestamp !== formInput.value) {
+                        formInput.value = timestamp ?? '';
+                        formInput.dispatchEvent(new Event('input'));
+                    }
+                },
+                flatpickrConfig: {
+                    enableTime: true,
+                    formatDate: (date) => formatShortDateTime(date, null),
+                    defaultDate,
+                    enableSeconds: formInput.dataset.seconds === '1',
+                    ...JSON.parse(pickerInput.dataset.flatpickrConfig || '{}'),
+                },
+            }).init();
+        };
+
+        // Collections: add / remove entries (delegated, so it also works for rows inserted later)
+        document.addEventListener('click', (e) => {
+            const add = e.target.closest('[data-dataflow-collection-add]');
+            const remove = e.target.closest('[data-dataflow-collection-remove]');
+
+            if (remove) {
+                remove.closest('.dataflow-collection__entry').remove();
+            } else if (add) {
+                const collection = add.closest('[data-dataflow-collection]');
+                const index = parseInt(collection.dataset.index, 10);
+                const template = collection.querySelector('template[data-dataflow-collection-prototype]');
+                const holder = document.createElement('div');
+
+                holder.innerHTML = template.innerHTML.replace(/__name__/g, index);
+                collection.dataset.index = index + 1;
+                initWidgets(holder);
+                add.before(...holder.children);
+            }
+        });
+
+        const replace = (modal, container) => {
+            const row = container.querySelector(rowSelector);
+
+            modal.querySelector(rowSelector).replaceWith(row);
+            initWidgets(row);
+        };
+
+        // Re-renders the fields of a modal after a failed submit (validation errors), keeping the date pickers outside the options row
+        // as they are (their value and instance) and initialising every other widget of the new HTML.
+        const rerender = (modal, container) => {
+            const fields = modal.querySelector('.form-fields');
+            const pickerName = (picker) => picker.querySelector('.ibexa-picker__form-input').name;
+            const kept = new Map();
+
+            fields.querySelectorAll('.ibexa-picker').forEach((picker) => {
+                if (!picker.closest(rowSelector)) {
+                    kept.set(pickerName(picker), picker);
+                }
+            });
+            fields.innerHTML = container.querySelector('.form-fields').innerHTML;
+            fields.querySelectorAll('.ibexa-picker').forEach((picker) => {
+                const previous = !picker.closest(rowSelector) && kept.get(pickerName(picker));
+
+                if (previous) {
+                    picker.replaceWith(previous);
+                }
+            });
+            initWidgets(fields);
+        };
+
+        const reload = (modal, mode, dataflowType) => {
+            if (!dataflowType) {
+                return Promise.resolve();
+            }
+
+            return fetch(urlTemplate.replace(/scheduled$/, mode) + '?dataflowType=' + encodeURIComponent(dataflowType))
+                .then((r) => r.text())
+                .then((html) => {
+                    const node = document.createElement('div');
+                    node.innerHTML = html;
+                    replace(modal, node);
+                });
+        };
+
+        return {
+            replace,
+            rerender,
+            reload,
+            // Runs fn without triggering the reload caused by programmatic changes of the type select
+            withoutReload: (fn) => {
+                suspended = true;
+                try { fn(); } finally { suspended = false; }
+            },
+            bind: (modal, mode) => {
+                // Capture phase: the select is replaced when the form is re-rendered, and "change" may not bubble
+                modal.addEventListener('change', (e) => {
+                    if (!suspended && e.target.matches('select[name$="[dataflowType]"]')) {
+                        reload(modal, mode, e.target.value);
+                    }
+                }, true);
+            },
+        };
+    })();
+</script>

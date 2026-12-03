@@ -382,6 +382,48 @@ When you access to the Ibexa Dataflow administration UI, you arrive on the sched
 
 > Note: You can define more than one schedule for any given dataflow.
 
+## One form field per option
+
+By default, options are entered as YAML. A Dataflow type can instead provide a Symfony form type: implement
+`CodeRhapsodie\IbexaDataflowBundle\Form\OptionsFormTypeProviderInterface`.
+
+```php
+class MyDataflowType extends AbstractDataflowType implements OptionsFormTypeProviderInterface
+{
+    public function getOptionsFormType(): string
+    {
+        return MyDataflowOptionsType::class;
+    }
+    // ...
+}
+
+class MyDataflowOptionsType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('url', UrlType::class, ['label' => 'Source URL'])
+            ->add('limit', IntegerType::class, ['required' => false]);
+    }
+}
+```
+
+Each child field maps to one key of the options array. Empty (`null` or `''`) values are dropped, so the defaults of
+your `configureOptions()` apply. Dataflow types that do not implement the interface keep the YAML textarea.
+
+Supported field types: text-like types (`Text`, `Textarea`, `Email`, `Url`, `Integer`, `Number`...), `Checkbox`
+(rendered as a toggle), `Choice` (dropdown, multiple dropdown, radio buttons or checkboxes when `expanded`),
+`Collection` (add / remove buttons, requires `allow_add` / `allow_delete`), native `Date` and the Ibexa date and time
+picker `Ibexa\AdminUi\Form\Type\DateTimePickerType` (the option value is stored as a unix timestamp).
+
+Options are stored as plain scalars and arrays: use `'input' => 'string'` on `DateType` / `DateTimeType` /
+`TimeType` so that no `DateTime` object ends up in the options.
+
+### Validation of the options
+
+The options are validated with the `OptionsResolver` of the dataflow type (its `configureOptions()`), as when the job
+runs: nothing to implement. Errors are displayed on the "Options" field.
+
 ## Add a new schedule
 
 Go to the Ibexa Dataflow admin, and click on the "+" orange button.
@@ -394,7 +436,8 @@ In the new popin, fill in the fields:
 1. Select the Dataflow type. The list is automatically generated from the list of Symfony services with the
    tags `coderhapsodie.dataflow.type`. If your dataflow type is not
    present, [check the configuration](https://github.com/code-rhapsodie/dataflow-bundle#check-if-your-dataflowtype-is-ready)
-1. Type here the Dataflow options. Basic expected format: one option per line and option name and value separated
+1. Fill in the Dataflow options. If the Dataflow type provides a form (see below), one field per option is displayed.
+   Otherwise, type the options in YAML: one option per line and option name and value separated
    with `: `. For more complex options, the whole YAML format is supported.
 1. Type here the frequency. The value must be compatible with the the
    PHP [strtotime](https://www.php.net/manual/en/function.strtotime.php) function.
@@ -487,7 +530,8 @@ Go to the Ibexa Dataflow admin UI and click on the "Oneshot" tab. Click on the "
 1. Select the Dataflow type. The list is automatically generated from the list of Symfony services with the
    tags `coderhapsodie.dataflow.type`. If your dataflow type is not
    present, [check the configuration](https://github.com/code-rhapsodie/dataflow-bundle#check-if-your-dataflowtype-is-ready)
-1. Type here the Dataflow options. Basic expected format: one option per line and option name and value separated
+1. Fill in the Dataflow options. If the Dataflow type provides a form (see below), one field per option is displayed.
+   Otherwise, type the options in YAML: one option per line and option name and value separated
    with `: `. For more complex options, the whole YAML format is supported.
 1. Choose the date and time of the first job.
 

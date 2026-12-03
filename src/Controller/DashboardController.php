@@ -59,6 +59,27 @@ class DashboardController extends Controller
         ]);
     }
 
+    #[Route(path: '/options-fields/{mode}', name: 'coderhapsodie.ibexa_dataflow.options_fields', requirements: ['mode' => 'scheduled|oneshot'], methods: ['GET'])]
+    public function optionsFields(Request $request, string $mode): Response
+    {
+        $this->denyAccessUnlessGranted(new Attribute('ibexa_dataflow', 'view'));
+
+        $dataflowType = $request->query->getString('dataflowType');
+        if ($mode === 'scheduled') {
+            $entity = new ScheduledDataflow();
+            $entity->setDataflowType($dataflowType);
+            $form = $this->createForm(CreateScheduledType::class, $entity);
+        } else {
+            $entity = new Job();
+            $entity->setDataflowType($dataflowType);
+            $form = $this->createForm(CreateOneshotType::class, $entity);
+        }
+
+        return $this->render('@ibexadesign/ibexa_dataflow/parts/options_row.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
     public function repeating(Request $request): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('ibexa_dataflow', 'view'));

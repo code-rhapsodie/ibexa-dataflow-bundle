@@ -72,6 +72,7 @@ coderhapsodie.dataflow.label: 'Scheduled dataflow name'
 coderhapsodie.dataflow.oneshot.label: 'One-shot job name'
 coderhapsodie.dataflow.dataflowType: 'Select the dataflow to run'
 coderhapsodie.dataflow.options: 'Options passed to dataflow (YAML)'
+coderhapsodie.dataflow.collection.add: 'Add'
 coderhapsodie.dataflow.options.title: 'Enter options as a key / value YAML array'
 coderhapsodie.dataflow.options.placeholder: |
   option1: value1

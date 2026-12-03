@@ -1,8 +1,43 @@
 {% extends '@ibexadesign/ui/form_fields.html.twig' %}
 
 {%- block checkbox_widget -%}
-    {{ block('form_label') }}
-    {{ block('toggle_widget') }}
+    {%- if form.parent is not null and form.parent.vars.expanded|default(false) -%}
+        {# Item of an expanded choice (checkboxes list): plain Ibexa checkbox, the label is rendered by the choice widget #}
+        {{- parent() -}}
+    {%- else -%}
+        {{ block('form_label') }}
+        {{ block('toggle_widget') }}
+    {%- endif -%}
+{%- endblock -%}
+
+{# Collection of options: entries are added/removed by the dataflow options script (see parts/options_fields.html.twig) #}
+{%- block collection_widget -%}
+    {%- set allow_add = allow_add|default(false) -%}
+    {%- set allow_delete = allow_delete|default(false) -%}
+    <div {{ block('widget_container_attributes') }} data-dataflow-collection data-index="{{ form|length }}">
+        {%- for child in form -%}
+            {{- block('collection_entry') -}}
+        {%- endfor -%}
+        {%- if allow_add and prototype is defined -%}
+            <template data-dataflow-collection-prototype>
+                {%- set child = prototype -%}
+                {{- block('collection_entry') -}}
+            </template>
+            <button type="button" class="ibexa-btn ibexa-btn--secondary ibexa-btn--small" data-dataflow-collection-add>
+                {{- 'coderhapsodie.dataflow.collection.add'|trans -}}
+            </button>
+        {%- endif -%}
+        {{- form_rest(form) -}}
+    </div>
+{%- endblock -%}
+
+{%- block collection_entry -%}
+    <div class="dataflow-collection__entry" style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.5rem">
+        <div style="flex:1">{{- form_widget(child) -}}{{- form_errors(child) -}}</div>
+        {%- if allow_delete -%}
+            <button type="button" class="ibexa-btn ibexa-btn--ghost ibexa-btn--small" data-dataflow-collection-remove aria-label="Remove">&times;</button>
+        {%- endif -%}
+    </div>
 {%- endblock -%}
 
 {% block datetime_widget -%}

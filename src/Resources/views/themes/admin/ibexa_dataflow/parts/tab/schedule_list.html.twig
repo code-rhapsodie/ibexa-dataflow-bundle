@@ -168,8 +168,10 @@
                     const node = document.createElement('div');
                     node.innerHTML = result.form;
                     oneShotModal.querySelector('#create_oneshot_label').value = node.querySelector('#create_oneshot_label').value;
-                    oneShotModal.querySelector('#create_oneshot_options').value = node.querySelector('#create_oneshot_options').value;
-                    oneShotModal.querySelector('.ibexa-dropdown').ibexaInstance.selectOption(node.querySelector('#create_oneshot_dataflowType').value)
+                    window.coderhapsodieDataflowOptions.withoutReload(() => {
+                        oneShotModal.querySelector('.ibexa-dropdown').ibexaInstance.selectOption(node.querySelector('#create_oneshot_dataflowType').value)
+                    });
+                    window.coderhapsodieDataflowOptions.replace(oneShotModal, node);
                     oneShotModal.querySelector('#create_oneshot_requestedDate').closest('.ibexa-picker').querySelector('.ibexa-date-time-picker').ibexaInstance.flatpickrInstance.setDate(window.coderhapsodieDataflowPickerDate(new Date()), true);
                 })
                 .then(() => {

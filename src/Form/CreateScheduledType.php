@@ -14,6 +14,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CreateScheduledType extends AbstractType
 {
+    public function __construct(private readonly DataflowOptionsFieldManager $optionsFieldManager)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -23,14 +27,7 @@ class CreateScheduledType extends AbstractType
             ->add('dataflowType', DataflowTypeChoiceType::class, [
                 'label' => 'coderhapsodie.dataflow.dataflowType',
             ])
-            ->add('options', YamlType::class, [
-                'required' => false,
-                'attr' => [
-                    'title' => 'coderhapsodie.dataflow.options.title',
-                    'placeholder' => 'coderhapsodie.dataflow.options.placeholder',
-                ],
-                'label' => 'coderhapsodie.dataflow.options',
-            ])
+            ->add('options', YamlType::class, $this->optionsFieldManager->fieldOptions())
             ->add('frequency', FrequencyType::class, [
                 'attr' => [
                     'title' => 'coderhapsodie.dataflow.frequency.title',
@@ -46,6 +43,8 @@ class CreateScheduledType extends AbstractType
                 'label' => 'coderhapsodie.dataflow.create.enabled',
             ])
         ;
+
+        $this->optionsFieldManager->register($builder, true);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
