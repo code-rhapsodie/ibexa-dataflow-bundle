@@ -16,13 +16,12 @@
 
     {% embed '@ibexadesign/ui/component/modal/modal.html.twig' with {
         id: 'modal-edit-scheduled',
+        size: 'extra-large',
         title: 'coderhapsodie.ibexa_dataflow.workflow.repeating.edit.title'|trans,
     } %}
         {% block body_content %}
             {{ form_start(update_form) }}
-            <div class="form-fields">
-                {{ form_widget(update_form) }}
-            </div>
+            {% include '@ibexadesign/ibexa_dataflow/parts/form_fields.html.twig' with {form: update_form} %}
             <button id="modal-edit-submit" type="submit" hidden />
             {{ form_end(update_form) }}
         {% endblock %}

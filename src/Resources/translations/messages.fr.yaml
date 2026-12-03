@@ -107,3 +107,6 @@ coderhapsodie.ibexa_dataflow.dashboard.4.sub-label: Planté
 coderhapsodie.ibexa_dataflow.history.back_to_list: 'Retour à l''historique des exécutions'
 coderhapsodie.ibexa_dataflow.history.tab.info: 'Informations'
 coderhapsodie.ibexa_dataflow.logs.empty: 'Aucun log pour cette exécution.'
+coderhapsodie.ibexa_dataflow.form.section.general: Général
+coderhapsodie.ibexa_dataflow.form.section.options: Options
+coderhapsodie.ibexa_dataflow.form.section.planning: Planification

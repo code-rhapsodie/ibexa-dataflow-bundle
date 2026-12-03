@@ -109,3 +109,6 @@ coderhapsodie.ibexa_dataflow.dashboard.4.sub-label: Crashed
 coderhapsodie.ibexa_dataflow.history.back_to_list: 'Back to the executions history'
 coderhapsodie.ibexa_dataflow.history.tab.info: 'Information'
 coderhapsodie.ibexa_dataflow.logs.empty: 'No logs for this execution.'
+coderhapsodie.ibexa_dataflow.form.section.general: General
+coderhapsodie.ibexa_dataflow.form.section.options: Options
+coderhapsodie.ibexa_dataflow.form.section.planning: Planning

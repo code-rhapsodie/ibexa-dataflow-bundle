@@ -1,0 +1,43 @@
+{# Fields of a dataflow job form, grouped in sections: general + planning (everything else) on the left, options (depends on the dataflow type) on the right #}
+{% set general = [] %}
+{% for name in ['label', 'dataflowType'] %}{% if form[name] is defined %}{% set general = general|merge([name]) %}{% endif %}{% endfor %}
+
+{# Rendered first so that form_rest() below does not swallow it; output further down #}
+{% set options_row = form.options is defined ? form_row(form.options) : '' %}
+
+<div class="form-fields dataflow-form">
+    <div class="dataflow-form__main">
+        <section class="dataflow-form__section dataflow-form__section--general">
+            <h3 class="dataflow-form__title">{{ 'coderhapsodie.ibexa_dataflow.form.section.general'|trans }}</h3>
+            {% for name in general %}
+                {{ form_row(form[name]) }}
+            {% endfor %}
+        </section>
+
+        <section class="dataflow-form__section dataflow-form__section--planning">
+            <h3 class="dataflow-form__title">{{ 'coderhapsodie.ibexa_dataflow.form.section.planning'|trans }}</h3>
+            <div class="dataflow-form__grid">
+                {{ form_rest(form) }}
+            </div>
+        </section>
+    </div>
+
+    {% if form.options is defined %}
+        <section class="dataflow-form__section dataflow-form__section--options">
+            <h3 class="dataflow-form__title">{{ 'coderhapsodie.ibexa_dataflow.form.section.options'|trans }}</h3>
+            {{ options_row|raw }}
+        </section>
+    {% endif %}
+</div>
+
+<style>
+    .dataflow-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 2rem; align-items: start; }
+    .dataflow-form__title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
+    .dataflow-form__section .form-group, .dataflow-form__section .ibexa-field { margin-bottom: 1rem; }
+    .dataflow-form__section--general { margin-bottom: 1.5rem; }
+    .dataflow-form__section--options { padding: 1rem 1.25rem; background: var(--ibexa-color-light-100, #f6f6f9); border: 1px solid var(--ibexa-color-light, #e0e0e8); border-radius: .5rem; }
+    /* Dropdowns are transparent in Ibexa: keep them white on the panel's grey background */
+    .dataflow-form__section--options .ibexa-dropdown__selection-info, .dataflow-form__section--options .ibexa-input--select { background-color: var(--ibexa-color-white, #fff); }
+    [data-dataflow-options] { margin-bottom: 0; }
+    @media (max-width: 991px) { .dataflow-form { display: block; } .dataflow-form__section--options { margin-top: 1.25rem; } }
+</style>

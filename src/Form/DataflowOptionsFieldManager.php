@@ -110,7 +110,8 @@ class DataflowOptionsFieldManager
             return;
         }
 
-        $field = $this->formFactory->createNamedBuilder('options', $formType, null, $this->fieldOptions() + ['auto_initialize' => false]);
+        // The dataflow provides its own fields: the "Options passed to dataflow (YAML)" label does not apply
+        $field = $this->formFactory->createNamedBuilder('options', $formType, null, ['label' => false] + $this->fieldOptions() + ['auto_initialize' => false]);
         // Ibexa's DateTimePickerType works with DateTime objects, options are stored as scalars: timestamps in the options.
         $field->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
             $data = $event->getData();
