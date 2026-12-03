@@ -21,6 +21,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class DataflowOptionsFieldManager
 {
     public const string ROW_ATTRIBUTE = 'data-dataflow-options';
+    /** Marks the row of a dataflow that declares no option: the field stays (it submits an empty value) but the UI hides it */
+    public const string NO_OPTIONS_ATTRIBUTE = 'data-dataflow-no-options';
 
     public function __construct(
         private readonly DataflowTypeRegistryInterface $registry,
@@ -101,11 +103,42 @@ class DataflowOptionsFieldManager
         return null;
     }
 
+    /**
+     * Whether the dataflow type declares at least one option (through the OptionsResolver, as done when the job runs).
+     */
+    public function hasOptions(string $dataflowType): bool
+    {
+        try {
+            $type = $this->registry->getDataflowType($dataflowType);
+        } catch (\Throwable) {
+            return true;
+        }
+
+        $resolver = new OptionsResolver();
+        $configure = \Closure::bind(static function (object $type, OptionsResolver $resolver): void {
+            if (method_exists($type, 'configureOptions')) {
+                $type->configureOptions($resolver);
+            }
+        }, null, $type::class);
+
+        try {
+            $configure($type, $resolver);
+        } catch (\Throwable) {
+            return true;
+        }
+
+        return $resolver->getDefinedOptions() !== [];
+    }
+
     public function setField(FormInterface $form, ?string $dataflowType): void
     {
         $formType = $this->resolveFormType($dataflowType);
         if ($formType === null) {
-            $form->add('options', YamlType::class, $this->fieldOptions());
+            $options = $this->fieldOptions();
+            if ($dataflowType !== null && $dataflowType !== '' && !$this->hasOptions($dataflowType)) {
+                $options['row_attr'][self::NO_OPTIONS_ATTRIBUTE] = '';
+            }
+            $form->add('options', YamlType::class, $options);
 
             return;
         }

@@ -39,5 +39,8 @@
     /* Dropdowns are transparent in Ibexa: keep them white on the panel's grey background */
     .dataflow-form__section--options .ibexa-dropdown__selection-info, .dataflow-form__section--options .ibexa-input--select { background-color: var(--ibexa-color-white, #fff); }
     [data-dataflow-options] { margin-bottom: 0; }
+    /* Dataflow without any option: no panel, the left column takes the whole width */
+    .dataflow-form__section--options:has([data-dataflow-no-options]) { display: none; }
+    .dataflow-form:has([data-dataflow-no-options]) { grid-template-columns: minmax(0, 1fr); }
     @media (max-width: 991px) { .dataflow-form { display: block; } .dataflow-form__section--options { margin-top: 1.25rem; } }
 </style>
