@@ -377,6 +377,7 @@ When you access to the Ibexa Dataflow administration UI, you arrive on the sched
 1. Tools available for each scheduled dataflow. In order from left to right :
     1. Display the history for this dataflow schedule
     1. Edit this dataflow schedule
+    1. Run this dataflow schedule once, right now (creates a one-shot job)
     1. Enable/Disable this dataflow schedule
     1. Delete this dataflow schedule
 
@@ -532,10 +533,11 @@ Go to the Ibexa Dataflow admin UI and click on the "Oneshot" tab. Click on the "
 1. Select the Dataflow type. The list is automatically generated from the list of Symfony services with the
    tags `coderhapsodie.dataflow.type`. If your dataflow type is not
    present, [check the configuration](https://github.com/code-rhapsodie/dataflow-bundle#check-if-your-dataflowtype-is-ready)
-1. Fill in the Dataflow options. If the Dataflow type provides a form (see below), one field per option is displayed.
-   Otherwise, type the options in YAML: one option per line and option name and value separated
-   with `: `. For more complex options, the whole YAML format is supported.
-1. Choose the date and time of the first job.
+1. Fill in the Dataflow options, in the panel on the right. If the Dataflow type provides a form (see above), one field
+   per option is displayed. Otherwise, type the options in YAML: one option per line and option name and value
+   separated with `: `. For more complex options, the whole YAML format is supported. If the Dataflow type declares no
+   option at all, the panel is hidden.
+1. Choose the date and time of the job.
 
 Finally, click on the "Create" button.
 
