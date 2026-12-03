@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodeRhapsodie\IbexaDataflowBundle\DependencyInjection;
 
 use CodeRhapsodie\IbexaDataflowBundle\Core\Field\FieldValueCreatorInterface;
+use Ibexa\Contracts\Mcp\McpCapabilityInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -21,6 +22,11 @@ class CodeRhapsodieIbexaDataflowExtension extends Extension
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yaml');
+
+        // MCP tools are only available with Ibexa 5.0.8+ and ibexa/mcp.
+        if (interface_exists(McpCapabilityInterface::class)) {
+            $loader->load('services/mcp.yaml');
+        }
 
         $container
             ->registerForAutoconfiguration(FieldValueCreatorInterface::class)
