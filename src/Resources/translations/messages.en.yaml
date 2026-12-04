@@ -11,7 +11,7 @@ coderhapsodie.ibexa_dataflow.history: History
 coderhapsodie.ibexa_dataflow.workflow.list.name: Name
 coderhapsodie.ibexa_dataflow.workflow.list.frequency: Frequency
 coderhapsodie.ibexa_dataflow.workflow.list.next_execution: 'Next execution'
-coderhapsodie.ibexa_dataflow.workflow.list.estimated_time: 'Estimated time'
+coderhapsodie.ibexa_dataflow.workflow.list.estimated_time: 'Average time'
 coderhapsodie.ibexa_dataflow.workflow.list.enabled: 'Enabled?'
 coderhapsodie.ibexa_dataflow.workflow.list.history: History
 coderhapsodie.ibexa_dataflow.workflow.list.edit: Edit
@@ -45,9 +45,9 @@ coderhapsodie.ibexa_dataflow.history.details.request: 'Requested on'
 coderhapsodie.ibexa_dataflow.history.details.status: Status
 coderhapsodie.ibexa_dataflow.history.details.start: 'Started on'
 coderhapsodie.ibexa_dataflow.history.details.end: 'Finished on'
-coderhapsodie.ibexa_dataflow.history.details.count: 'Items successfully processed'
+coderhapsodie.ibexa_dataflow.history.details.count: 'Number of successes'
 coderhapsodie.ibexa_dataflow.history.details.options: 'Run options'
-coderhapsodie.ibexa_dataflow.history.details.errors: Errors
+coderhapsodie.ibexa_dataflow.history.details.errors: 'Number of errors'
 coderhapsodie.ibexa_dataflow.history.details.type: 'Name of the dataflow executed'
 coderhapsodie.ibexa_dataflow.history.details.log: 'View log'
 coderhapsodie.ibexa_dataflow.workflow.repeating.new.title: 'Add a new repeating dataflow'
@@ -112,3 +112,10 @@ coderhapsodie.ibexa_dataflow.logs.empty: 'No logs for this execution.'
 coderhapsodie.ibexa_dataflow.form.section.general: General
 coderhapsodie.ibexa_dataflow.form.section.options: Options
 coderhapsodie.ibexa_dataflow.form.section.planning: Planning
+coderhapsodie.ibexa_dataflow.frequency.second: '%count% second|%count% seconds'
+coderhapsodie.ibexa_dataflow.frequency.minute: '%count% minute|%count% minutes'
+coderhapsodie.ibexa_dataflow.frequency.hour: '%count% hour|%count% hours'
+coderhapsodie.ibexa_dataflow.frequency.day: '%count% day|%count% days'
+coderhapsodie.ibexa_dataflow.frequency.week: '%count% week|%count% weeks'
+coderhapsodie.ibexa_dataflow.frequency.month: '%count% month|%count% months'
+coderhapsodie.ibexa_dataflow.frequency.year: '%count% year|%count% years'

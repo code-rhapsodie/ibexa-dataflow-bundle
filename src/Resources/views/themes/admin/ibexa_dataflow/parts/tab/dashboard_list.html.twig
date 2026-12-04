@@ -19,7 +19,7 @@
             {content: job.label},
             {content: date(job.requested_date ~ ' UTC')|ibexa_short_datetime},
             {content: job.start_time ? date(job.start_time ~ ' UTC')|ibexa_short_datetime : '—'},
-            {content: macros.translateStatus(job.status)},
+            {content: macros.statusBadge(job.status), raw: true},
         ]) %}
 
 

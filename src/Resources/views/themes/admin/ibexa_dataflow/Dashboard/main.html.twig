@@ -228,5 +228,52 @@
         .ibexa_dataflow-date .ibexa-dropdown {
             min-width: 0;
         }
+        .ibexa-dataflow-options {
+            max-height: 40vh;
+            overflow: auto;
+            margin: 0;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e0e0e8;
+            border-radius: 4px;
+            background: #f9f9fb;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .ibexa-dataflow-log__toolbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 0.75rem;
+        }
+        .ibexa-dataflow-log {
+            max-height: 60vh;
+            overflow: auto;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e0e0e8;
+            border-radius: 4px;
+            background: #f9f9fb;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8125rem;
+            line-height: 1.5;
+        }
+        .ibexa-dataflow-log__line {
+            margin: 0;
+            padding: 0.25rem 0 0.25rem 0.5rem;
+            border-left: 3px solid transparent;
+            overflow-wrap: anywhere;
+        }
+        .ibexa-dataflow-log__line + .ibexa-dataflow-log__line {
+            border-top: 1px solid #ececf2;
+        }
+        .ibexa-dataflow-log__line--error {
+            color: #b3261e;
+            border-left-color: #b3261e;
+        }
+        .ibexa-dataflow-log__line--warning {
+            color: #8a5300;
+            border-left-color: #e08a00;
+        }
     </style>
 {% endblock %}

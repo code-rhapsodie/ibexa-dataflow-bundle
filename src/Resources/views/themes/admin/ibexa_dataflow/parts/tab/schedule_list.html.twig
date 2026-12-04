@@ -7,6 +7,8 @@
     </svg>
 </div>
 
+{% import '@ibexadesign/ibexa_dataflow/macros.twig' as macros %}
+
 <div id="{{ id }}" data-loader="loading_{{ id }}" class="history-details-aware">
     {% set body_rows = [] %}
 
@@ -32,11 +34,23 @@
 
         {% set body_row_cols = body_row_cols|merge([
             {content: item.label},
-            {content: item.frequency},
+            {content: macros.humanFrequency(item.frequency)},
             {content: date(item.next ~ ' UTC')|ibexa_short_datetime},
             {content: avg_time_display},
-            {content: ('coderhapsodie.ibexa_dataflow.' ~ (item.enabled ? 'yes' : 'no'))|trans},
         ]) %}
+
+        {% set col_enabled %}
+            <form action="{{ path('coderhapsodie.ibexa_dataflow.workflow.' ~ (item.enabled ? 'disable' : 'enable'), {id: item.id}) }}" method="POST" class="js-dataflow-toggle-enabled">
+                <div class="ibexa-toggle ibexa-toggle--checkbox ibexa-toggle--small{{ item.enabled ? ' ibexa-toggle--is-checked' : '' }}">
+                    <label class="ibexa-toggle__switcher" title="{{ ('coderhapsodie.ibexa_dataflow.workflow.list.' ~ (item.enabled ? 'disable' : 'enable'))|trans }}">
+                        <span class="ibexa-toggle__indicator"></span>
+                        <input type="checkbox" class="ibexa-toggle__input ibexa-input ibexa-input--toggle form-check-input"{{ item.enabled ? ' checked' }}
+                               aria-label="{{ 'coderhapsodie.ibexa_dataflow.workflow.list.enabled'|trans }} {{ item.label }}">
+                    </label>
+                </div>
+            </form>
+        {% endset %}
+        {% set body_row_cols = body_row_cols|merge([{content: col_enabled, raw: true}]) %}
 
         {% set col_raw %}
             <a href="{{ path('coderhapsodie.ibexa_dataflow.history.workflow', {id: item.id}) }}"
@@ -68,27 +82,6 @@
                     <use xlink:href="{{ ibexa_icon_path('create') }}"></use>
                 </svg>
             </button>
-            {% if item.enabled %}
-                <form action="{{ path('coderhapsodie.ibexa_dataflow.workflow.disable', {id: item.id}) }}" method="POST" style="display: inline-block">
-                    <button type="submit" class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--no-text"
-                            title="{{ 'coderhapsodie.ibexa_dataflow.workflow.list.disable'|trans }}"
-                    >
-                        <svg class="ibexa-icon ibexa-icon--small ibexa-icon--logout" style="fill: #f7d000;">
-                            <use xlink:href="{{ ibexa_icon_path('logout') }}"></use>
-                        </svg>
-                    </button>
-                </form>
-            {% else %}
-                <form action="{{ path('coderhapsodie.ibexa_dataflow.workflow.enable', {id: item.id}) }}" method="POST" style="display: inline-block">
-                    <button type="submit" class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--no-text"
-                            title="{{ 'coderhapsodie.ibexa_dataflow.workflow.list.enable'|trans }}"
-                    >
-                        <svg class="ibexa-icon ibexa-icon--small ibexa-icon--logout" style="fill: #00825c;">
-                            <use xlink:href="{{ ibexa_icon_path('approved') }}"></use>
-                        </svg>
-                    </button>
-                </form>
-            {% endif %}
             <a href="{{ path('coderhapsodie.ibexa_dataflow.workflow.delete', {id: item.id}) }}"
                class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--no-text modal-delete"
                title="{{ 'coderhapsodie.ibexa_dataflow.workflow.list.delete'|trans }}"
@@ -158,6 +151,10 @@
 </div>
 
 <script>
+    document.querySelectorAll('.js-dataflow-toggle-enabled input[type="checkbox"]').forEach((input) => {
+        input.addEventListener('change', () => input.closest('form').submit());
+    });
+
     document.querySelectorAll(".run-oneshot").forEach((el) => {
         el.addEventListener('click', () => {
             const oneShotModal = document.getElementById('modal-new-oneshot');
