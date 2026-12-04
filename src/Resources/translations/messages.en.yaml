@@ -112,10 +112,3 @@ coderhapsodie.ibexa_dataflow.logs.empty: 'No logs for this execution.'
 coderhapsodie.ibexa_dataflow.form.section.general: General
 coderhapsodie.ibexa_dataflow.form.section.options: Options
 coderhapsodie.ibexa_dataflow.form.section.planning: Planning
-coderhapsodie.ibexa_dataflow.frequency.second: '%count% second|%count% seconds'
-coderhapsodie.ibexa_dataflow.frequency.minute: '%count% minute|%count% minutes'
-coderhapsodie.ibexa_dataflow.frequency.hour: '%count% hour|%count% hours'
-coderhapsodie.ibexa_dataflow.frequency.day: '%count% day|%count% days'
-coderhapsodie.ibexa_dataflow.frequency.week: '%count% week|%count% weeks'
-coderhapsodie.ibexa_dataflow.frequency.month: '%count% month|%count% months'
-coderhapsodie.ibexa_dataflow.frequency.year: '%count% year|%count% years'

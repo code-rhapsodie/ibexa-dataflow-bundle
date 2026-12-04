@@ -1,7 +1,7 @@
 # Version 7.2.0
 * Display the job status as a colored badge (pending and queued, running, completed, completed with errors, crashed) in the lists, the dashboard and the job details. Add the `statusBadge` macro
 * Highlight the number of errors in red in the history lists
-* Scheduled dataflows list: replace the enable / disable icons by a toggle in the "Enabled?" column, and display the frequency in a human readable and translated form (e.g. `2 days 3 hours`)
+* Scheduled dataflows list: replace the enable / disable icons by a toggle in the "Enabled?" column
 * Rename "Estimated time" to "Average time" (it is the average of the past executions) and use the same "Number of successes" / "Number of errors" labels in the lists and in the job details
 * Job log: display the lines in a scrollable monospace block, highlight the errors (red) and the warnings (orange), and always show a download button
 * Fix the log download, which returned a 404 when the log was stored in the job exceptions instead of a stream, and which failed when the job label contained a `/` or a `\`. The log is now served as `text/plain`
