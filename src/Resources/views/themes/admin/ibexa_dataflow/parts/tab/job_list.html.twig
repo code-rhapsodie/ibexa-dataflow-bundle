@@ -15,14 +15,15 @@
 
     {% for job in pager.currentPageResults %}
         {% set body_row_cols = [] %}
+        {% set error_count = job.exception_count is not null ? job.exception_count : job.exceptions|length %}
         {% set body_row_cols = body_row_cols|merge([
             {content: job.label},
             {content: date(job.requested_date ~ ' UTC')|ibexa_short_datetime},
             {content: job.count is not null ? job.count|format_number(locale: app.request.locale) : '—'},
-            {content: (job.exception_count is not null ? job.exception_count : job.exceptions|length)|format_number(locale: app.request.locale)},
+            {content: error_count > 0 ? '<span class="text-danger fw-bold">' ~ error_count|format_number(locale: app.request.locale) ~ '</span>' : error_count|format_number(locale: app.request.locale), raw: true},
             {content: job.start_time ? date(job.start_time ~ ' UTC')|ibexa_short_datetime : '—'},
             {content: job.end_time ? date(job.end_time ~ ' UTC')|ibexa_short_datetime : '—'},
-            {content: macros.translateStatus(job.status)},
+            {content: macros.statusBadge(job.status, error_count), raw: true},
         ]) %}
 
         {% set col_raw %}

@@ -13,3 +13,20 @@
         {{ 'coderhapsodie.ibexa_dataflow.job.status.unknown'|trans }}
     {% endif %}
 {% endmacro %}
+
+{# Status as a colored badge. A completed job with errors is displayed as a warning. #}
+{% macro statusBadge(status, errors = 0) %}
+    {% import _self as macros %}
+    {% if status == 2 %}
+        {% set variant = errors > 0 ? 'warning' : 'success' %}
+    {% elseif status == 4 %}
+        {% set variant = 'danger' %}
+    {% elseif status == 1 %}
+        {% set variant = 'info' %}
+    {% elseif status == 3 %}
+        {% set variant = 'complementary' %}
+    {% else %}
+        {% set variant = 'secondary' %}
+    {% endif %}
+    <span class="ibexa-badge ibexa-badge--{{ variant }}">{{ macros.translateStatus(status) }}</span>
+{% endmacro %}
