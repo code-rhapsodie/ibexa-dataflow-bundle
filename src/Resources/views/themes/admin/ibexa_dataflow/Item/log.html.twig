@@ -1,5 +1,15 @@
-{% for line in log %}
-    <p>{{ line|nl2br }}</p>
+{% if log|length > 0 %}
+    <div class="ibexa-dataflow-log__toolbar">
+        <a class="btn ibexa-btn ibexa-btn--secondary ibexa-btn--small"
+           href="{{ path('coderhapsodie.ibexa_dataflow.job.log.download', {id: id}) }}">
+            {{ 'coderhapsodie.ibexa_dataflow.logs.download'|trans }}
+        </a>
+    </div>
+    <div class="ibexa-dataflow-log">
+        {% for line in log %}
+            <p class="ibexa-dataflow-log__line {{ line.class }}">{{ line.text|nl2br }}</p>
+        {% endfor %}
+    </div>
 {% else %}
     <p class="text-center text-muted p-4">{{ 'coderhapsodie.ibexa_dataflow.logs.empty'|trans }}</p>
-{% endfor %}
+{% endif %}

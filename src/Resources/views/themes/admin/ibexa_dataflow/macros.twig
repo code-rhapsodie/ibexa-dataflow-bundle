@@ -13,3 +13,41 @@
         {{ 'coderhapsodie.ibexa_dataflow.job.status.unknown'|trans }}
     {% endif %}
 {% endmacro %}
+
+{# Status as a colored badge. A completed job with errors is displayed as a warning. #}
+{% macro statusBadge(status, errors = 0) %}
+    {% import _self as macros %}
+    {% if status == 2 %}
+        {% set variant = errors > 0 ? 'warning' : 'success' %}
+    {% elseif status == 4 %}
+        {% set variant = 'danger' %}
+    {% elseif status == 1 %}
+        {% set variant = 'info' %}
+    {% elseif status == 3 %}
+        {% set variant = 'complementary' %}
+    {% else %}
+        {% set variant = 'secondary' %}
+    {% endif %}
+    <span class="ibexa-badge ibexa-badge--{{ variant }}">{{ macros.translateStatus(status) }}</span>
+{% endmacro %}
+
+{# Human readable frequency: "1 week" => "1 week", "2 days 3 hours" => "2 days 3 hours" (translated). Unknown formats are displayed as is. #}
+{% macro humanFrequency(frequency) %}
+    {% set units = {sec: 'second', secs: 'second', second: 'second', seconds: 'second', min: 'minute', mins: 'minute', minute: 'minute', minutes: 'minute', hour: 'hour', hours: 'hour', day: 'day', days: 'day', week: 'week', weeks: 'week', month: 'month', months: 'month', year: 'year', years: 'year'} %}
+    {% set tokens = (frequency ?? '')|trim|lower|split(' ')|filter(t => t != '') %}
+    {% set parts = [] %}
+    {% set valid = tokens|length > 0 and tokens|length is even %}
+    {% if valid %}
+        {% for pair in range(0, (tokens|length // 2) - 1) %}
+            {% set i = pair * 2 %}
+            {% set n = tokens[i] %}
+            {% set unit = units[tokens[i + 1]] ?? null %}
+            {% if unit is null or not (n matches '/^\\d+$/') %}
+                {% set valid = false %}
+            {% else %}
+                {% set parts = parts|merge([('coderhapsodie.ibexa_dataflow.frequency.' ~ unit)|trans({'%count%': n + 0})]) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    {{- valid ? parts|join(' ') : frequency -}}
+{% endmacro %}
