@@ -4,6 +4,7 @@
 * Use Ibexa components (details, tabs, lists) for the dashboard, the tab lists and the job details page
 * Restructure the job and scheduled dataflow popins (extra-large size): "General" and "Planning" sections on the left, the dataflow options in a panel on the right (one column below 992px)
 * Hide the options panel when the dataflow type declares no option (checked through its `OptionsResolver`): the form then uses the whole width. Add `DataflowOptionsFieldManager::hasOptions()`
+* Add MCP tools (requires Ibexa DXP 5.0.8+ and `ibexa/mcp`, optional): list dataflows, list executions, get an execution with a searchable log (plain text or regex, with context lines), and queue a dataflow execution after an explicit confirmation. See README
 
 # Version 7.0.0
 * [BC] Dates are now read and written in UTC, whatever the PHP default timezone is (requires a `code-rhapsodie/dataflow-bundle` version storing dates in UTC). Dates are displayed in the user timezone. See UPGRADE.md to convert the existing dates

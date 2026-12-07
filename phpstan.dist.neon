@@ -6,6 +6,10 @@ parameters:
         non_ignorable: false
     paths:
         - src
+    excludePaths:
+        analyse:
+            # Implements an interface from ibexa/mcp (suggested package, private repository): interface.notFound cannot be ignored
+            - src/Mcp/DataflowCapabilities.php
     ignoreErrors:
         # Field comparators receive a generic Value and access the properties of the concrete field type value
         -

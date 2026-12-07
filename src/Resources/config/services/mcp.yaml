@@ -1,0 +1,25 @@
+# Loaded only when ibexa/mcp is installed.
+services:
+    _defaults:
+        public: false
+        autowire: true
+        autoconfigure: true
+
+    CodeRhapsodie\IbexaDataflowBundle\Log\LogSearcher: ~
+    CodeRhapsodie\IbexaDataflowBundle\Log\JobLogReader: ~
+
+    CodeRhapsodie\IbexaDataflowBundle\Mcp\RunConfirmation:
+        arguments:
+            $secret: '%kernel.secret%'
+            $tokenStorage: '@security.token_storage'
+
+    CodeRhapsodie\IbexaDataflowBundle\Mcp\DataflowOptionsInspector:
+        arguments:
+            $registry: '@CodeRhapsodie\DataflowBundle\Registry\DataflowTypeRegistryInterface'
+
+    CodeRhapsodie\IbexaDataflowBundle\Mcp\DataflowCapabilities:
+        arguments:
+            $scheduledDataflowGateway: '@CodeRhapsodie\IbexaDataflowBundle\Gateway\ScheduledDataflowGateway'
+            $jobGateway: '@CodeRhapsodie\IbexaDataflowBundle\Gateway\JobGateway'
+            $registry: '@CodeRhapsodie\DataflowBundle\Registry\DataflowTypeRegistryInterface'
+            $authorizationChecker: '@security.authorization_checker'
