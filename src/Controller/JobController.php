@@ -11,6 +11,7 @@ use CodeRhapsodie\IbexaDataflowBundle\Gateway\ScheduledDataflowGateway;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Contracts\AdminUi\Notification\NotificationHandlerInterface;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,6 +58,13 @@ class JobController extends Controller
             return new StreamedResponse(function () use ($item, $id): void {
                 $maxBytes = 1048576;
                 $bytesRead = 0;
+                $downloadUrl = $this->generateUrl('coderhapsodie.ibexa_dataflow.job.log.download', ['id' => $id]);
+
+                echo sprintf(
+                    '<div class="ibexa-dataflow-log__toolbar"><a class="btn ibexa-btn ibexa-btn--secondary ibexa-btn--small" href="%s">%s</a></div><div class="ibexa-dataflow-log">',
+                    $downloadUrl,
+                    $this->translator->trans('coderhapsodie.ibexa_dataflow.logs.download')
+                );
 
                 while (($line = fgets($item->getStreamExceptions())) !== false) {
                     $bytesRead += strlen($line);
@@ -64,20 +72,27 @@ class JobController extends Controller
                     if ($bytesRead > $maxBytes) {
                         echo sprintf('<p><strong>[%s]</strong></p><p><a href="%s">%s</a></p>',
                             $this->translator->trans('coderhapsodie.ibexa_dataflow.logs.trucated'),
-                            $this->generateUrl('coderhapsodie.ibexa_dataflow.job.log.download', ['id' => $id]),
+                            $downloadUrl,
                             $this->translator->trans('coderhapsodie.ibexa_dataflow.logs.download')
                         );
                         break;
                     }
 
-                    echo '<p>', preg_replace('~#\d+~', '<br>$0', htmlspecialchars((string) $line, ENT_QUOTES)), '</p>';
+                    echo sprintf(
+                        '<p class="ibexa-dataflow-log__line %s">%s</p>',
+                        $this->getLogLineClass((string) $line),
+                        preg_replace('~#\d+~', '<br>$0', htmlspecialchars((string) $line, ENT_QUOTES))
+                    );
                     flush();
                 }
+
+                echo '</div>';
             });
         }
 
         return $this->render('@ibexadesign/ibexa_dataflow/Item/log.html.twig', [
-            'log' => $log,
+            'id' => $id,
+            'log' => array_map(fn (string $line): array => ['text' => $line, 'class' => $this->getLogLineClass($line)], $log),
         ]);
     }
 
@@ -90,11 +105,19 @@ class JobController extends Controller
             throw $this->createNotFoundException();
         }
         $log = array_map(fn ($line) => preg_replace('~#\d+~', "\n$0", (string) $line), $item->getExceptions() ?? []);
+        $filename = $this->getLogFilename($item);
 
-        if (empty($log) && $item->getStreamExceptions()) {
+        if (!empty($log)) {
+            return new Response(implode("\n", $log), headers: [
+                'Content-Type' => 'text/plain; charset=utf-8',
+                'Content-Disposition' => $filename,
+            ]);
+        }
+
+        if ($item->getStreamExceptions()) {
             $headers = [
-                'Content-Type' => 'plain/text; charset=utf-8',
-                'Content-Disposition' => sprintf('attachment; filename="%s.log"', $item->getLabel().'-'.$item->getStartTime()->format('Y-m-d-H-i-s')),
+                'Content-Type' => 'text/plain; charset=utf-8',
+                'Content-Disposition' => $filename,
             ];
 
             return new StreamedResponse(function () use ($item): void {
@@ -106,6 +129,26 @@ class JobController extends Controller
         }
 
         throw $this->createNotFoundException();
+    }
+
+    private function getLogLineClass(string $line): string
+    {
+        $firstLine = strtok($line, "\n") ?: '';
+
+        return match (true) {
+            (bool) preg_match('/\b(EMERGENCY|ALERT|CRITICAL|ERROR|ERR)\b/', $firstLine) => 'ibexa-dataflow-log__line--error',
+            (bool) preg_match('/\b(WARNING|WARN)\b/', $firstLine) => 'ibexa-dataflow-log__line--warning',
+            default => '',
+        };
+    }
+
+    private function getLogFilename(Job $job): string
+    {
+        $date = $job->getStartTime() ?? $job->getRequestedDate();
+        $name = str_replace(['/', '\\'], '-', $job->getLabel()).($date ? '-'.$date->format('Y-m-d-H-i-s') : '').'.log';
+        $fallback = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '_', $name), '_') ?: 'job.log';
+
+        return HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $name, $fallback);
     }
 
     #[Route(path: '/create', name: 'coderhapsodie.ibexa_dataflow.job.create', methods: ['POST'])]

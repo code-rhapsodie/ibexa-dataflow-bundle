@@ -2,8 +2,8 @@
 
 {% block content %}
     {% if item is not null %}
-        {% set status_label %}{{ macros.translateStatus(item.status) }}{% endset %}
-        {% set options_html %}<span style="overflow-wrap: break-word;">{{ options|nl2br }}</span>{% endset %}
+        {% set status_label %}{{ macros.statusBadge(item.status, item.exceptions|length) }}{% endset %}
+        {% set options_html %}<pre class="ibexa-dataflow-options">{{ options }}</pre>{% endset %}
 
         {% include '@ibexadesign/ui/component/details/details.html.twig' with {
             headline: 'coderhapsodie.ibexa_dataflow.history.job.title'|trans ~ ' n°' ~ item.id,
